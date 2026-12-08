@@ -5,6 +5,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { NidoriaIcon } from "@/components/ui/nidoria-icon"
 import { Navigation } from "@/components/ui/navigation"
 import { useAuth } from "@/lib/auth"
+import { LegalFooter } from "@/components/legal/legal-footer"
 
 export default function HomePage() {
   const { user } = useAuth()
@@ -192,6 +193,7 @@ export default function HomePage() {
           </div>
         </section>
       </main>
+      <LegalFooter />
     </div>
   )
 }
