@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Navigation } from "@/components/ui/navigation"
 import { FormField } from "@/components/ui/form-field"
 import { useAuth } from "@/lib/auth"
+import { LegalFooter } from "@/components/legal/legal-footer"
 
 interface RegisterForm {
   username: string
@@ -24,6 +25,7 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
   const { register } = useAuth()
 
   const validateForm = () => {
@@ -53,6 +55,10 @@ export default function RegisterPage() {
       newErrors.confirmPassword = "Confirma tu contraseña"
     } else if (formData.password !== formData.confirmPassword) {
       newErrors.confirmPassword = "Las contraseñas no coinciden"
+    }
+
+    if (!acceptedTerms) {
+      newErrors.terms = "Debes aceptar las condiciones y la política de privacidad"
     }
 
     setErrors(newErrors)
@@ -183,6 +189,32 @@ export default function RegisterPage() {
                       />
                     </div>
 
+                    <div className="space-y-1">
+                      <label className="flex items-start gap-3 text-sm text-muted-foreground cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={acceptedTerms}
+                          onChange={(e) => {
+                            setAcceptedTerms(e.target.checked)
+                            if (errors.terms) setErrors((prev) => ({ ...prev, terms: "" }))
+                          }}
+                          className="mt-1 h-4 w-4 accent-amber-600"
+                        />
+                        <span>
+                          He leído y acepto las{" "}
+                          <Link href="/legal/aviso-legal" target="_blank" className="text-accent hover:underline">
+                            condiciones de uso
+                          </Link>{" "}
+                          y la{" "}
+                          <Link href="/legal/privacidad" target="_blank" className="text-accent hover:underline">
+                            política de privacidad
+                          </Link>
+                          .
+                        </span>
+                      </label>
+                      {errors.terms && <p className="text-sm text-destructive">{errors.terms}</p>}
+                    </div>
+
                     {errors.submit && (
                       <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm text-center font-medium">
                         {errors.submit}
@@ -238,6 +270,7 @@ export default function RegisterPage() {
           </div>
         </div>
       </div>
+      <LegalFooter />
     </div>
   )
 }
