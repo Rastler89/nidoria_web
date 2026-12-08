@@ -77,7 +77,7 @@ export default function UsersPage() {
     const stock = Number(stockStr);
     if (Number.isNaN(stock)) { alert("Numero invalido"); return; }
     try {
-      await adminFetch(ntmaster/api/users//resources, {
+      await adminFetch(`antmaster/api/users/${userId}/resources`, {
         method: "PATCH",
         body: JSON.stringify({ resourceType: type.toUpperCase(), stock }),
       });
