@@ -16,12 +16,15 @@ interface RegisterResult {
   details?: string
 }
 
+/** Resultado del login; `error` trae un mensaje para mostrar tal cual (p. ej. bloqueo por intentos). */
+export type LoginResult = { ok: true } | { ok: false; error?: string }
+
 interface AuthContextType {
   user: User | null
   token: string | null
   refreshToken?: string | null
   refresh: () => Promise<void>
-  login: (email: string, password: string) => Promise<boolean>
+  login: (email: string, password: string) => Promise<LoginResult>
   register: (email: string, username: string, password: string) => Promise<RegisterResult>
   logout: () => void
   loading: boolean
@@ -54,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(false)
   }, [])
 
-  const login = async (email: string, password: string): Promise<boolean> => {
+  const login = async (email: string, password: string): Promise<LoginResult> => {
     try {
       // Simulate API call to your NestJS backend
       const response = await fetch("/api/auth/login", {
@@ -76,12 +79,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setToken(authToken)
         setUser(userData)
         setRefreshToken(refreshToken)
-        return true
+        return { ok: true }
       }
-      return false
+      if (response.status === 429) {
+        const data = await response.json().catch(() => ({}))
+        return { ok: false, error: data.error || "Demasiados intentos fallidos. Inténtalo más tarde." }
+      }
+      return { ok: false }
     } catch (error) {
       console.error("Login error:", error)
-      return false
+      return { ok: false }
     }
   }
 

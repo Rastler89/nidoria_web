@@ -12,7 +12,16 @@ export async function POST(request: NextRequest) {
       },
       body: JSON.stringify({username: email, password: password}),
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
+
+    if (res.status === 429) {
+      // Demasiados intentos fallidos: se reenvía el mensaje de la API, que
+      // dice cuánto falta para poder volver a intentarlo.
+      return NextResponse.json(
+        { error: data.message || "Demasiados intentos fallidos. Inténtalo más tarde." },
+        { status: 429 },
+      )
+    }
 
     if(!res.ok) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 })

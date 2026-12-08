@@ -7,6 +7,7 @@ import { FormField } from "@/components/ui/form-field"
 import { Button } from "@/components/ui/button"
 import { Navigation } from "@/components/ui/navigation"
 import { useAuth } from "@/lib/auth"
+import { LegalFooter } from "@/components/legal/legal-footer"
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({
@@ -32,11 +33,11 @@ export default function LoginPage() {
 
     setIsLoading(true)
     try {
-      const success = await login(formData.email, formData.password)
-      if (success) {
+      const result = await login(formData.email, formData.password)
+      if (result.ok) {
         router.push("/dashboard")
       } else {
-        setErrors({ submit: "Credenciales inválidas o acceso no autorizado." })
+        setErrors({ submit: result.error ?? "Credenciales inválidas o acceso no autorizado." })
       }
     } catch (error) {
       setErrors({ submit: "Error de conexión con el hormiguero." })
@@ -87,6 +88,12 @@ export default function LoginPage() {
                 />
               </div>
 
+              <div className="text-right -mt-2">
+                <Link href="/forgot-password" className="text-sm text-accent hover:underline">
+                  ¿Has olvidado tu contraseña?
+                </Link>
+              </div>
+
               {errors.submit && (
                 <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm text-center">
                   {errors.submit}
@@ -117,6 +124,7 @@ export default function LoginPage() {
           </p>
         </div>
       </div>
+      <LegalFooter />
     </div>
   )
 }

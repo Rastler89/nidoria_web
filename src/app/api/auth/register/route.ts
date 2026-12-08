@@ -1,20 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getServerApiHost, serverApiUrl } from "@/lib/api-server-host"
-
-/**
- * Origen público del frontend (el que ve el jugador). La API lo usa para
- * armar el enlace de verificación del correo cuando no hay APP_URL.
- */
-function resolveAppOrigin(request: NextRequest): string | undefined {
-  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim()
-  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim()
-
-  if (forwardedHost) {
-    return `${forwardedProto ?? "https"}://${forwardedHost}`
-  }
-
-  return request.nextUrl.origin
-}
+import { resolveAppOrigin } from "@/lib/app-origin"
 
 export async function POST(request: NextRequest) {
   try {
